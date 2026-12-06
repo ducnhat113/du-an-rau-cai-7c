@@ -1,6 +1,7 @@
 {
   "name": "Dự án rau cải 7C",
   "short_name": "Dự án rau cải 7C",
+  "scope": "/du-an-rau-cai-7c/",
   "start_url": "/du-an-rau-cai-7c/",
   "display": "standalone",
   "background_color": "#051610",
