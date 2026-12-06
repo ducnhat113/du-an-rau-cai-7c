@@ -1,0 +1,5 @@
+/* TEAM */
+Group: Nhóm 1 — Lớp 7C (Rin, Bảo, Phát, Hoàng Khôi, Bảo Khôi, Phong, Đức Nhật, Thắng)
+School: Trường TH&THCS Phúc Đồng, Xã Hương Bình, Tỉnh Hà Tĩnh
+Author & Developer: Nguyễn Đức Nhật
+Site: https://ducnhat113.github.io/du-an-rau-cai-7c/

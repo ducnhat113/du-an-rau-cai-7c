@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ducnhat113.github.io/du-an-rau-cai-7c/sitemap.xml

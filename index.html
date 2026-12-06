@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dự án rau cải 7C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  </noscript>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #123325 0%, #07130e 100%);
+      color: #111827;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      padding-bottom: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Hạt ánh sáng & lá bay nền sân khấu */
+    #stage-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .stage-dot {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #bef264, #22c55e);
+      opacity: 0;
+      animation: floatStageDot var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes floatStageDot {
+      0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-105vh) translateX(var(--drift, 30px)) scale(1.15); opacity: 0; }
+    }
+    body.fx-off #stage-particles,
+    body.fx-off .slide-bg-aurora,
+    body.fx-off .btn-shimmer::after { display: none !important; }
+
+    #presentation-viewport {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      z-index: 2;
+      transform-origin: center center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(132, 204, 22, 0.22);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 46px 64px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 46px, 0) scale(0.985);
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.prev-exit {
+      transform: translate3d(0, -42px, 0) scale(0.985);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      z-index: 2;
+    }
+
+    /* Hệ thống hiệu ứng tự bung mượt 60fps kiểu Gamma */
+    .anim-item {
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
+    }
+    .anim-up { transform: translate3d(0, 26px, 0); }
+    .anim-down { transform: translate3d(0, -22px, 0); }
+    .anim-left { transform: translate3d(-28px, 0, 0); }
+    .anim-right { transform: translate3d(28px, 0, 0); }
+    .anim-zoom { transform: scale(0.92); }
+    .anim-pop { transform: translate3d(0, 20px, 0) scale(0.92); }
+
+    .slide.active .anim-item.revealed {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+
+    /* Theme màu & cực quang sinh học cho từng slide */
+    .bg-dark-forest {
+      background:
+        radial-gradient(circle at 82% 24%, rgba(132, 204, 22, 0.22), transparent 46%),
+        radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.22), transparent 46%),
+        linear-gradient(135deg, #0f2e22 0%, #071912 100%);
+      color: #f8fafc;
+    }
+    .bg-light-mint {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(132, 204, 22, 0.12), transparent 36%),
+        #f8faf9;
+      color: #111827;
+    }
+    .bg-pure-white {
+      background:
+        radial-gradient(circle at 12% 88%, rgba(34, 197, 94, 0.08), transparent 38%),
+        #ffffff;
+      color: #111827;
+    }
+
+    /* Chữ chuyển sắc trên trang bìa & trang kết */
+    .hero-gradient-text {
+      background: linear-gradient(90deg, #ffffff 0%, #d9f99d 48%, #84cc16 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleShimmer 5s ease infinite;
+    }
+    @keyframes titleShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Thanh gạch nhấn chạy sáng */
+    .accent-bar-anim {
+      position: relative;
+      overflow: hidden;
+    }
+    .accent-bar-anim::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent);
+      transform: translateX(-100%);
+      animation: barSweep 2.6s ease-in-out infinite;
+    }
+    @keyframes barSweep {
+      0% { transform: translateX(-100%); }
+      60%, 100% { transform: translateX(150%); }
+    }
+
+    /* Icon nảy nhẹ liên tục */
+    .icon-float {
+      animation: iconBob 3.2s ease-in-out infinite;
+    }
+    @keyframes iconBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    body.fx-off .icon-float,
+    body.fx-off .hero-gradient-text,
+    body.fx-off .accent-bar-anim::after { animation: none !important; }
+
+    /* Ken Burns zoom nhẹ cho ảnh nhật ký khi slide active */
+    .photo-frame img {
+      transition: transform 6.5s ease-out;
+      transform: scale(1);
+    }
+    .slide.active .photo-frame:not(.team-photo-wrap) img {
+      transform: scale(1.04);
+    }
+    .photo-frame {
+      cursor: zoom-in;
+      position: relative;
+    }
+    .photo-frame::after {
+      content: "🔍";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(15, 46, 34, 0.72);
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .photo-frame:hover::after {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    /* Thẻ nội dung tương tác 3D + vệt sáng */
+    .card-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+    .card-box:hover {
+      border-color: #84cc16;
+      box-shadow: 0 18px 36px -12px rgba(21, 128, 61, 0.22);
+    }
+
+    /* Thanh điều khiển nổi phía dưới (không còn che nội dung slide) */
+    #player-controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 36, 26, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(132, 204, 22, 0.36);
+      padding: 8px 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.3s ease;
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 11px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(132, 204, 22, 0.22);
+      color: #bef264;
+      transform: translateY(-1px);
+    }
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.active-mode {
+      background: #84cc16;
+      color: #0f2e22;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(132, 204, 22, 0.45);
+    }
+
+    .slide-counter {
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* Thanh tiến trình dạng thân cây mọc dần + mầm lá ở đầu ngọn */
+    #progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      background: rgba(15, 46, 34, 0.55);
+      border-bottom: 1px solid rgba(132, 204, 22, 0.2);
+      z-index: 101;
+      overflow: visible;
+    }
+    #progress-bar {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, #15803d, #22c55e, #84cc16, #bef264);
+      background-size: 200% 100%;
+      animation: progressGlow 3s linear infinite;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(132, 204, 22, 0.75);
+    }
+    #progress-sprout {
+      position: absolute;
+      right: -12px;
+      top: 1px;
+      font-size: 18px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(163, 230, 53, 0.9));
+      transform-origin: center bottom;
+      animation: sproutSway 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sproutSway {
+      0%, 100% { transform: rotate(-7deg) scale(1); }
+      50% { transform: rotate(7deg) scale(1.1); }
+    }
+
+    body.fx-off #progress-sprout { animation: none !important; }
+    @keyframes progressGlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Các thành phần nội dung bên trong slide */
+    .eyebrow {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .slide-title {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.24;
+      margin-bottom: 24px;
+    }
+    .badge-member {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #f8faf9;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    th {
+      background: #0f2e22;
+      color: #ffffff;
+      padding: 20px 24px;
+      font-size: 18px;
+      text-align: left;
+    }
+    td {
+      padding: 22px 24px;
+      font-size: 18px;
+      border-bottom: 1px solid #e2e8f0;
+      transition: background-color 0.2s ease;
+    }
+    tbody tr:hover td {
+      background: #ecfdf5;
+    }
+
+    /* Lightbox phóng to ảnh nhật ký */
+    #photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 15, 10, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    #photo-lightbox.open {
+      display: flex;
+      animation: lbPop 0.25s ease;
+    }
+    @keyframes lbPop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    #photo-lightbox img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 14px;
+      border: 2px solid #84cc16;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      object-fit: contain;
+    }
+
+    /* Pháo sáng ăn mừng Slide cuối */
+    .confetti-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Nhãn tên từng thành viên trên ảnh tập thể Slide 1 & Lightbox */
+    .team-photo-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .team-photo-wrap img {
+      image-rendering: auto;
+      object-position: center 22%;
+    }
+    .team-tag {
+      position: absolute;
+      transform: translateX(-50%);
+      background: rgba(9, 25, 18, 0.86);
+      color: #f8fafc;
+      border: 1px solid rgba(132, 204, 22, 0.72);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      z-index: 3;
+    }
+    .team-tag.leader {
+      background: #84cc16;
+      color: #091e16;
+      border-color: #ecfccb;
+    }
+    /* Nhãn tên phóng to trong Lightbox */
+    #photo-lightbox-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 92vw;
+      max-height: 86vh;
+    }
+    #photo-lightbox-stage .team-tag {
+      font-size: 13.5px;
+      padding: 4px 11px;
+    }
+
+    /* === HIỆU ỨNG TRÌNH CHIẾU MỞ RỘNG (LASER POINTER, TAG POP, STEP GLOW, CLICK RIPPLE) === */
+
+
+    /* 2. Sóng sáng khi click bất kỳ đâu */
+    .slide-ripple {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #a3e635;
+      pointer-events: none;
+      z-index: 9996;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: slideRippleOut 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideRippleOut {
+      to { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+
+    /* 3. Thẻ tên thành viên bật nối tiếp từ trái sang phải */
+    .slide.active .team-tag {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px) scale(0.8);
+      animation: tagPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .slide.active .team-tag:nth-of-type(1) { animation-delay: 0.9s; }
+    .slide.active .team-tag:nth-of-type(2) { animation-delay: 1.05s; }
+    .slide.active .team-tag:nth-of-type(3) { animation-delay: 1.2s; }
+    .slide.active .team-tag:nth-of-type(4) { animation-delay: 1.35s; }
+    .slide.active .team-tag:nth-of-type(5) { animation-delay: 1.5s; }
+    .slide.active .team-tag:nth-of-type(6) { animation-delay: 1.65s; }
+    .slide.active .team-tag:nth-of-type(7) { animation-delay: 1.8s; }
+    .slide.active .team-tag:nth-of-type(8) { animation-delay: 1.95s; }
+    @keyframes tagPopIn {
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    body.fx-off .slide.active .team-tag {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: translateX(-50%) !important;
+    }
+
+    /* 4. Chấm chuyển nhanh từng slide trong thanh điều khiển */
+    .quick-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .q-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(203, 213, 225, 0.35);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.25s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .q-dot:hover {
+      background: #bef264;
+      transform: scale(1.35);
+    }
+    .q-dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: #84cc16;
+      box-shadow: 0 0 10px rgba(132, 204, 22, 0.7);
+    }
+
+    /* 5. Vệt sáng lướt qua badge thành viên khi bung */
+    .badge-member {
+      position: relative;
+      overflow: hidden;
+    }
+    .badge-member.revealed::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.65) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: badgeShine 1.1s ease 0.2s forwards;
+      pointer-events: none;
+    }
+    @keyframes badgeShine {
+      to { transform: translateX(130%); }
+    }
+    body.fx-off .badge-member.revealed::after { display: none !important; }
+
+    /* === PHÁO HOA NỀN & HIỆU ỨNG SÂN KHẤU === */
+    #stage-fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+    }
+    body.fx-off #stage-fireworks { display: none !important; }
+
+    /* Viền khung trình chiếu phát sáng nhịp thở */
+    @keyframes viewportBreath {
+      0%, 100% { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(132, 204, 22, 0.25); }
+      50% { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 36px rgba(132, 204, 22, 0.35); }
+    }
+    #presentation-viewport {
+      animation: viewportBreath 4.2s ease-in-out infinite;
+    }
+    body.fx-off #presentation-viewport { animation: none !important; }
+
+    /* Chấm sáng nhịp thở trước eyebrow */
+    .slide.active .eyebrow::before {
+      content: "● ";
+      color: #84cc16;
+      animation: eyePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes eyePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    body.fx-off .slide.active .eyebrow::before { animation: none; }
+
+    /* Thẻ ngày trong Slide 7 nhấc nổi khi rê chuột */
+    .slide .anim-zoom:hover {
+      border-color: #84cc16 !important;
+      box-shadow: 0 14px 30px -10px rgba(21, 128, 61, 0.28);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* === GIAO DIỆN CHUẨN ĐẸP TRÊN ĐIỆN THOẠI (MOBILE RESPONSIVE) === */
+    @media (max-width: 900px) {
+      body {
+        padding-bottom: 62px;
+        align-items: stretch;
+        justify-content: flex-start;
+      }
+      #presentation-viewport {
+        width: 100vw !important;
+        height: calc(100vh - 62px) !important;
+        border-radius: 0 !important;
+        transform: none !important;
+      }
+      .slide {
+        width: 100% !important;
+        height: 100% !important;
+        padding: 24px 18px 28px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start !important;
+      }
+      /* Xếp dọc mọi hàng ngang bên trong slide */
+      .slide > div[style*="display: flex"] {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 16px !important;
+      }
+      .slide div[style*="display: flex; gap:"] {
+        flex-direction: column !important;
+        gap: 14px !important;
+      }
+      .slide h1 {
+        font-size: 32px !important;
+        line-height: 1.2 !important;
+      }
+      .slide .slide-title {
+        font-size: 23px !important;
+        margin-bottom: 14px !important;
+      }
+      .slide p {
+        font-size: 15px !important;
+      }
+      .card-box {
+        padding: 18px !important;
+      }
+      .card-box h3 {
+        font-size: 18px !important;
+      }
+      .badge-member {
+        padding: 12px 14px !important;
+        font-size: 14px !important;
+      }
+      /* Ảnh tập thể Slide 1 vừa khít màn hình điện thoại */
+      .team-photo-wrap {
+        flex: none !important;
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1616 / 1012;
+      }
+      .team-tag {
+        font-size: 8.5px !important;
+        padding: 2px 5px !important;
+      }
+
+
+      /* Khung video & ảnh Slide 3, 5, 6, 7 gọn trên mobile */
+      .slide div[style*="height: 480px"] {
+        flex: none !important;
+        height: 240px !important;
+        width: 100% !important;
+      }
+      .slide div[style*="height: 260px"],
+      .slide div[style*="height: 175px"] {
+        height: 180px !important;
+      }
+
+      /* Bảng Slide 8 vừa màn hình */
+      th, td {
+        padding: 12px 10px !important;
+        font-size: 13.5px !important;
+      }
+
+      /* Slide 9 chữ vừa đẹp */
+      .slide h2[style*="font-size: 54px"] {
+        font-size: 30px !important;
+      }
+
+      /* Thanh điều khiển gọn gàng trên điện thoại */
+      #player-controls {
+        bottom: 8px;
+        max-width: 96vw;
+        padding: 6px 10px;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      #player-controls::-webkit-scrollbar { display: none; }
+      .ctrl-btn {
+        font-size: 12px;
+        padding: 5px 8px;
+      }
+      .slide-counter {
+        font-size: 12px;
+        min-width: 40px;
+      }
+      .quick-dots {
+        display: none;
+      }
+    }
+
+    /* === HOÀN THIỆN BẢN CHUẨN CUỐI CÙNG === */
+    .slide-watermark {
+      position: absolute;
+      top: 20px;
+      right: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .bg-dark-forest .slide-watermark { color: #bef264; }
+    .bg-light-mint .slide-watermark,
+    .bg-pure-white .slide-watermark { color: #15803d; }
+
+    /* Nhãn góc trên các thẻ ảnh Slide 7 */
+    .day-pill-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 46, 34, 0.85);
+      color: #bef264;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(132, 204, 22, 0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* === BỐ CỤC CHUYÊN NGHIỆP (PRO STEP CARDS, WATERMARK NUMBERS, STAT PILLS) === */
+    .step-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #f8faf9;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 19px;
+      color: #1e293b;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .step-card:hover {
+      transform: translateX(6px);
+      border-color: #84cc16;
+      box-shadow: 0 10px 24px -8px rgba(22, 163, 74, 0.2);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(21, 128, 61, 0.28);
+    }
+    .card-step-wm {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      font-size: 42px;
+      font-weight: 800;
+      color: rgba(21, 128, 61, 0.09);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .card-chip {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .end-metrics {
+      display: flex;
+      gap: 20px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .end-metric-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(132, 204, 22, 0.35);
+      border-radius: 14px;
+      padding: 12px 22px;
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .end-metric-pill strong {
+      color: #a3e635;
+      font-weight: 800;
+    }
+    @media (max-width: 900px) {
+      .step-card { padding: 12px 14px; font-size: 15px; gap: 12px; }
+      .step-num { width: 28px; height: 28px; font-size: 14px; }
+      .card-step-wm { font-size: 32px; }
+      .end-metrics { gap: 10px; margin-top: 18px; }
+      .end-metric-pill { padding: 8px 14px; font-size: 13.5px; }
+    }
+
+    /* === DẤU CHẤM CHỈ NGƯỜI TRÊN THẺ TÊN + HIỆU ỨNG TRÌNH CHIẾU TRƯỚC LỚP === */
+    .team-tag::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a3e635;
+      border: 1.5px solid #091e16;
+      box-shadow: 0 0 8px #a3e635;
+      animation: tagDotPulse 2s ease-in-out infinite;
+    }
+    @keyframes tagDotPulse {
+      0%, 100% { box-shadow: 0 0 6px #a3e635; transform: translateX(-50%) scale(1); }
+      50% { box-shadow: 0 0 14px #bef264; transform: translateX(-50%) scale(1.25); }
+    }
+    body.fx-off .team-tag::before { animation: none !important; }
+
+    /* Ánh sáng quét qua các thẻ card-box & step-card khi vừa hiện ra */
+    .card-box.revealed::before,
+    .step-card.revealed::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(132, 204, 22, 0.18) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: cardSweepIn 1s ease 0.25s forwards;
+      pointer-events: none;
+    }
+    .step-card { position: relative; overflow: hidden; }
+    @keyframes cardSweepIn {
+      to { transform: translateX(130%); }
+    }
+    body.fx-off .card-box.revealed::before,
+    body.fx-off .step-card.revealed::before { display: none !important; }
+
+    /* Viền sáng nhẹ lướt quanh khung ảnh tập thể */
+    .team-photo-wrap {
+      animation: teamFrameGlow 3.6s ease-in-out infinite;
+    }
+    @keyframes teamFrameGlow {
+      0%, 100% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(132, 204, 22, 0.35); }
+      50% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 24px 2px rgba(132, 204, 22, 0.45); }
+    }
+    body.fx-off .team-photo-wrap { animation: none !important; }
+
+    /* Dòng chữ nhỏ sát dưới cùng: Created by Duc Nhat &nbsp;·&nbsp; <button type="button" onclick="openRauPrivacyModal()" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">🛡️ Bảo mật &amp; Bản quyền</button> &nbsp;·&nbsp; <button type="button" onclick="resetRauCookieConsent()" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">🍪 Cookie</button> */
+    .slide-credit {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: rgba(15, 46, 34, 0.52);
+      z-index: 15;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .slide-credit.on-dark {
+      color: rgba(226, 232, 240, 0.55);
+    }
+    @media (max-width: 900px) {
+      .slide-credit {
+        bottom: 4px;
+        font-size: 10px;
+      }
+    }
+
+    /* === BỐ CỤC SLIDE BỔ SUNG (DỤNG CỤ, BIỂU ĐỒ SINH TRƯỞNG, BÀI HỌC) === */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex-grow: 1;
+      align-content: center;
+    }
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      background: #f8faf9;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px 22px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      border-color: #84cc16;
+      box-shadow: 0 14px 30px -10px rgba(21, 128, 61, 0.2);
+    }
+    .tool-icon {
+      flex-shrink: 0;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .growth-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1.2;
+      justify-content: center;
+    }
+    .growth-row {
+      background: #f8faf9;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .growth-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #1e293b;
+    }
+    .growth-track {
+      width: 100%;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .growth-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #84cc16);
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+    }
+    .slide.active .growth-fill[data-w="25"] { width: 25%; }
+    .slide.active .growth-fill[data-w="58"] { width: 58%; }
+    .slide.active .growth-fill[data-w="100"] { width: 100%; }
+
+    @media (max-width: 900px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .tool-card { padding: 14px 16px; gap: 14px; }
+      .tool-icon { width: 46px; height: 46px; font-size: 20px; }
+    }
+
+    /* === TỐI ƯU HIỂN THỊ ẢNH ĐẸP TƯƠI SẮC NÉT (NON-DESTRUCTIVE GPU FILTER) === */
+    .photo-frame:not(.team-photo-wrap) img {
+      filter: contrast(1.06) saturate(1.14) brightness(1.06);
+    }
+    .team-photo-wrap img {
+      filter: contrast(1.03) saturate(1.06) brightness(1.02);
+    }
+    .photo-frame {
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+
+    #photo-lightbox-img {
+      filter: contrast(1.04) saturate(1.1) brightness(1.03);
+    }
+
+    /* === HỘP CẢNH BÁO & HƯỚNG DẪN PHÍM TẮT KHI MỚI VÀO === */
+    #welcome-guide-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 13, 9, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #welcome-guide-backdrop.show {
+      display: flex;
+      animation: noticeSlideDown 0.28s ease;
+    }
+    #welcome-guide-box {
+      width: min(500px, 94vw);
+      background: #0c261b;
+      color: #f8fafc;
+      border: 1px solid rgba(132, 204, 22, 0.55);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .wg-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #bef264;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wg-mobile-warn {
+      display: none;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      color: #fef08a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .wg-mobile-warn { display: block; }
+    }
+    .wg-keys-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 520px) {
+      .wg-keys-grid { grid-template-columns: 1fr; }
+    }
+    .wg-key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+    .wg-kbd {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(132, 204, 22, 0.16);
+      border: 1px solid rgba(132, 204, 22, 0.45);
+      color: #bef264;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .wg-close-btn {
+      width: 100%;
+      background: #84cc16;
+      color: #091e16;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .wg-close-btn:hover {
+      background: #a3e635;
+      transform: translateY(-1px);
+    }
+    @keyframes noticeSlideDown {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* === TỰ ẨN MENU KHI VÀO TOÀN MÀN HÌNH TRÌNH CHIẾU === */
+    body.is-fullscreen {
+      padding-bottom: 0 !important;
+    }
+    body.is-fullscreen #player-controls,
+    body.controls-hidden #player-controls {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateX(-50%) translateY(24px) !important;
+    }
+  @media(max-width:900px){.photo-frame{height:auto !important;min-height:175px}.day-pill-badge{position:static;display:inline-block;margin:8px 8px 0 12px}}.card-box,.photo-frame,.slide{contain:layout style}</style>
+  <meta name="description" content="Bài trình chiếu báo cáo thực hành môn Công nghệ 7C: Nhật ký trồng rau cải sạch trong 6 ngày của Nhóm 1, Trường TH&THCS Phúc Đồng. Thiết kế bởi Nguyễn Đức Nhật.">
+  <link rel="canonical" href="https://ducnhat113.github.io/du-an-rau-cai-7c/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dự án rau cải 7C — Nhóm 1 TH&THCS Phúc Đồng">
+  <meta property="og:description" content="Nhật ký trồng rau cải sạch lộ trình 6 ngày (Ngày 1–6) môn Công nghệ lớp 7C, Trường TH&THCS Phúc Đồng.">
+  <meta property="og:url" content="https://ducnhat113.github.io/du-an-rau-cai-7c/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "Dự án rau cải 7C — Nhóm 1",
+    "url": "https://ducnhat113.github.io/du-an-rau-cai-7c/",
+    "description": "Báo cáo thực hành môn Công nghệ lớp 7C: Nhật ký trồng rau cải sạch trong 6 ngày (Ngày 1–6) của Nhóm 1 Trường TH&THCS Phúc Đồng.",
+    "author": {
+      "@type": "Person",
+      "name": "Nguyễn Đức Nhật",
+      "url": "https://ducnhat113.github.io/trang-ca-nhan/"
+    },
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "Trường TH&THCS Phúc Đồng"
+    }
+  }
+  </script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      'analytics_storage': 'denied',
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied'
+    });
+    try {
+      if (localStorage.getItem('ndn_rau_cookie_consent') === 'granted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+    } catch (e) {}
+  </script>
+  <script>
+    (function () {
+      var loaded = false;
+      function loadGTM() {
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NJ7QWP6B';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function () { setTimeout(loadGTM, 1500); });
+      ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
+        window.addEventListener(ev, loadGTM, { once: true, passive: true });
+      });
+    })();
+  </script>
+  <script>
+    gtag('js', new Date());
+  </script>
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <meta name="application-name" content="Dự án rau cải 7C">
+  <link rel="shortcut icon" href="assets/favicon.png">
+  <meta property="og:site_name" content="Dự án rau cải 7C">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Dự án rau cải 7C",
+    "url": "https://ducnhat113.github.io/du-an-rau-cai-7c/"
+  }
+  </script>
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#051610">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Nguyễn Đức Nhật", "item": "https://ducnhat113.github.io/trang-ca-nhan/"},
+      {"@type": "ListItem", "position": 2, "name": "Dự án rau cải 7C", "item": "https://ducnhat113.github.io/du-an-rau-cai-7c/"}
+    ]
+  }
+  </script>
+  <meta name="author" content="Nguyễn Đức Nhật — Nhóm 1 Lớp 7C">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="msapplication-TileColor" content="#051610">
+  <meta name="msapplication-config" content="browserconfig.xml">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dự án rau cải 7C — Nhóm 1">
+  <link rel="author" href="humans.txt">
+</head>
+<body>
+
+  <div id="progress-bar-wrap"><div id="progress-bar"><span id="progress-sprout" aria-hidden="true">🌱</span></div></div>
+  <canvas id="stage-fireworks" aria-hidden="true"></canvas>
+  <div id="welcome-guide-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn phím tắt trình chiếu">
+    <div id="welcome-guide-box">
+      <div class="wg-title">
+        <span>🎬 Hướng dẫn trình chiếu</span>
+        <button type="button" id="wg-x-btn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;" aria-label="Đóng">✕</button>
+      </div>
+      <div class="wg-mobile-warn">
+        💻 <strong>Cảnh báo thiết bị:</strong> Bạn đang xem trên điện thoại — hãy chuyển sang <strong>máy tính</strong> để xem khung 16:9 và hiệu ứng đẹp nhất!
+      </div>
+      <div class="wg-keys-grid">
+        <div class="wg-key-row"><span class="wg-kbd">← / →</span><span>Chuyển trang trước / sau</span></div>
+        <div class="wg-key-row"><span class="wg-kbd">F</span><span>Toàn màn hình (tự ẩn menu)</span></div>
+        <div class="wg-key-row"><span class="wg-kbd">B</span><span>Bắn thêm pháo hoa</span></div>
+        <div class="wg-key-row"><span class="wg-kbd">H</span><span>Ẩn / hiện thanh menu</span></div>
+        <div class="wg-key-row"><span class="wg-kbd">M</span><span>Bật / tắt âm thanh</span></div>
+        <div class="wg-key-row"><span class="wg-kbd">P</span><span>Bật / tắt tự chuyển slide</span></div>
+      </div>
+      <button type="button" class="wg-close-btn" id="close-welcome-guide">Đã hiểu · Bắt đầu xem</button>
+    </div>
+  </div>
+  <div id="stage-particles" aria-hidden="true"></div>
+
+  <div id="presentation-viewport">
+
+    <!-- SLIDE 1: TRANG BÌA -->
+    <section class="slide bg-dark-forest active" style="padding: 52px 68px; justify-content: space-between;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 36px;">
+        <div style="flex: 1.15;">
+          <p class="eyebrow anim-item anim-down" style="color: #84cc16; font-size: 16px; margin-bottom: 20px;">
+            NHÓM 1 · BÁO CÁO THỰC HÀNH
+          </p>
+          <h1 class="anim-item anim-left hero-gradient-text" style="font-size: 60px; font-weight: 800; line-height: 1.16; padding: 4px 0;">
+            Nhật ký trồng rau cải sạch
+          </h1>
+          <p class="anim-item anim-up" style="font-size: 22px; font-weight: 500; color: #cbd5e1; margin-top: 20px;">
+            Lộ trình 6 ngày (Ngày 1–6) · Môn Công nghệ · Lớp 7C · Trường TH&amp;THCS Phúc Đồng
+          </p>
+          <div class="anim-item anim-left accent-bar-anim" style="width: 96px; height: 4px; background: #84cc16; margin-top: 28px; border-radius: 999px;"></div>
+        </div>
+        <div class="anim-item anim-zoom photo-frame team-photo-wrap" data-team-photo="1" style="flex: 0 0 560px; width: 560px; aspect-ratio: 1616 / 1012; border-radius: 20px; overflow: hidden; border: 2px solid rgba(132, 204, 22, 0.65); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);">
+          <img fetchpriority="high" decoding="async" id="img-src-0" src="assets/photo_1.webp" alt="Ảnh tập thể Nhóm 1 Lớp 7C" style="width: 100%; height: 100%; object-fit: cover; object-position: center center;">
+          <span class="team-tag" style="left: 18.5%; top: 63%;">Bảo</span>
+          <span class="team-tag leader" style="left: 29.5%; top: 55%;">Rin (Đội trưởng)</span>
+          <span class="team-tag" style="left: 41.5%; top: 68%;">Phát</span>
+          <span class="team-tag" style="left: 53.5%; top: 55%;">Hoàng Khôi</span>
+          <span class="team-tag" style="left: 65.5%; top: 66%;">Bảo Khôi</span>
+          <span class="team-tag" style="left: 74.5%; top: 57%;">Phong</span>
+          <span class="team-tag" style="left: 83%; top: 69%;">Đức Nhật</span>
+          <span class="team-tag" style="left: 92%; top: 58%;">Thắng</span>
+        </div>
+      </div>
+
+      <div class="anim-item anim-up" style="display: flex; flex-wrap: wrap; gap: 16px 32px; padding-top: 24px; border-top: 1px solid #1e4636;">
+        <span style="font-size: 18px; font-weight: 800; color: #84cc16;">Rin (Đội trưởng)</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Bảo</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Phát</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Hoàng Khôi</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Bảo Khôi</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Phong</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Đức Nhật</span>
+        <span style="font-size: 18px; color: #e2e8f0;">Thắng</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: HÀNH TRÌNH 6 NGÀY (NGÀY 1–6) -->
+    <section class="slide bg-light-mint">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">HÀNH TRÌNH 6 NGÀY (NGÀY 1–6)</p>
+      <h2 class="slide-title anim-item anim-left">Ba giai đoạn trồng rau cải hoàn chỉnh</h2>
+
+      <div style="flex-grow: 1; display: flex; align-items: center; gap: 32px;">
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+            <i class="fa-solid fa-seedling icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <span class="card-step-wm">01</span>
+          <p style="font-size: 15px; font-weight: 700; color: #15803d; margin-bottom: 8px;">NGÀY 1</p>
+          <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Chuẩn bị và gieo hạt</h3>
+          <p style="font-size: 18px; color: #475569;">Xử lý đất hữu cơ và gieo hạt cải.</p>
+        </div>
+
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+            <i class="fa-solid fa-droplet icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <span class="card-step-wm">02</span>
+          <p style="font-size: 15px; font-weight: 700; color: #15803d; margin-bottom: 8px;">NGÀY 2 – 5</p>
+          <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Chăm sóc và theo dõi</h3>
+          <p style="font-size: 18px; color: #475569;">Tưới phun sương và đo sinh trưởng.</p>
+        </div>
+
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+            <i class="fa-solid fa-basket-shopping icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <span class="card-step-wm">03</span>
+          <p style="font-size: 15px; font-weight: 700; color: #15803d; margin-bottom: 8px;">NGÀY 6</p>
+          <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Thu hoạch và nghiệm thu</h3>
+          <p style="font-size: 18px; color: #475569;">Cắt rau cải, cân đo và vệ sinh.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE: DỤNG CỤ & VẬT TƯ CHUẨN BỊ -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">CHUẨN BỊ THỰC HÀNH</p>
+      <h2 class="slide-title anim-item anim-left">Dụng cụ và vật tư cần thiết</h2>
+
+      <div class="tools-grid">
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-box-open icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Thùng xốp sạch</h3>
+            <p style="font-size: 15.5px; color: #475569;">Đục lỗ thoát nước gọn gàng, đặt nơi thoáng có ánh nắng nhẹ.</p>
+          </div>
+        </div>
+
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-mound icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Đất hữu cơ trùn quế</h3>
+            <p style="font-size: 15.5px; color: #475569;">Đất sạch giàu mùn dinh dưỡng giúp rễ cải bám nhanh và khỏe.</p>
+          </div>
+        </div>
+
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-spoon icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Xẻng nhỏ xúc đất</h3>
+            <p style="font-size: 15.5px; color: #475569;">Dùng để xúc đất vào thùng, san phẳng mặt luống và xới tơi đất.</p>
+          </div>
+        </div>
+
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-seedling icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Hạt giống rau cải</h3>
+            <p style="font-size: 15.5px; color: #475569;">Hạt chọn lọc, ngâm ủ đúng cách để nảy mầm đều khắp khay.</p>
+          </div>
+        </div>
+
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-spray-can-sparkles icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Bình tưới phun sương</h3>
+            <p style="font-size: 15.5px; color: #475569;">Giữ ẩm đều mỗi ngày mà không làm trôi hạt hay dập mầm non.</p>
+          </div>
+        </div>
+
+        <div class="tool-card anim-item anim-pop">
+          <div class="tool-icon"><i class="fa-solid fa-scissors icon-float"></i></div>
+          <div>
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Kéo sạch &amp; Thước đo</h3>
+            <p style="font-size: 15.5px; color: #475569;">Đo chiều cao cây hằng ngày và cắt thu hoạch gọn gàng, sạch sẽ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: GIAI ĐOẠN 1 -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">GIAI ĐOẠN 1 · NGÀY 1</p>
+      <h2 class="slide-title anim-item anim-left">Chuẩn bị vật tư và gieo hạt cải</h2>
+
+      <div style="flex-grow: 1; display: flex; gap: 48px; align-items: center;">
+        <div class="anim-item anim-zoom" style="flex: 1; height: 480px; border-radius: 16px; overflow: hidden; background: #0b1913; border: 2px solid #bbf7d0; position: relative;">
+          <video preload="metadata" src="assets/video_1.mp4" autoplay loop muted playsinline controls style="width: 100%; height: 100%; object-fit: cover;"></video>
+          <span style="position: absolute; top: 12px; left: 12px; background: rgba(15, 46, 34, 0.85); color: #bef264; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; pointer-events: none;">🎥 Video thực tế gieo hạt</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+          <div class="step-card anim-item anim-right">
+            <span class="step-num">1</span>
+            <div><strong style="color: #15803d;">Vật tư:</strong> Chuẩn bị thùng xốp sạch và dụng cụ.</div>
+          </div>
+          <div class="step-card anim-item anim-right">
+            <span class="step-num">2</span>
+            <div><strong style="color: #15803d;">Đất nền:</strong> Xới tơi đất hữu cơ trùn quế.</div>
+          </div>
+          <div class="step-card anim-item anim-right">
+            <span class="step-num">3</span>
+            <div><strong style="color: #15803d;">Gieo hạt:</strong> Ngâm ủ và rải hạt cải đều tay.</div>
+          </div>
+          <div class="badge-member anim-item anim-up" style="margin-top: 8px;">
+            <i class="fa-solid fa-user-check" style="margin-right: 8px;"></i> Phụ trách: Rin, Bảo, Phát
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: GIAI ĐOẠN 2 -->
+    <section class="slide bg-light-mint">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">GIAI ĐOẠN 2 · NGÀY 2 ĐẾN NGÀY 5</p>
+      <h2 class="slide-title anim-item anim-left">Chăm sóc và theo dõi sinh trưởng</h2>
+
+      <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px;">
+        <div style="display: flex; gap: 28px;">
+          <div class="card-box anim-item anim-up" style="flex: 1;">
+            <i class="fa-solid fa-cloud-rain icon-float" style="font-size: 32px; color: #15803d; margin-bottom: 20px;"></i>
+            <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Tưới phun sương</h3>
+            <p style="font-size: 18px; color: #475569;">Tưới 2 lần sáng sớm và chiều mát.</p>
+            <span class="card-chip">2 lần / ngày</span>
+          </div>
+
+          <div class="card-box anim-item anim-up" style="flex: 1;">
+            <i class="fa-solid fa-temperature-half icon-float" style="font-size: 32px; color: #15803d; margin-bottom: 20px;"></i>
+            <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Giữ ẩm ổn định</h3>
+            <p style="font-size: 18px; color: #475569;">Duy trì độ ẩm chuẩn cho cây cải.</p>
+            <span class="card-chip">Thoáng mát · Đủ ẩm</span>
+          </div>
+
+          <div class="card-box anim-item anim-up" style="flex: 1;">
+            <i class="fa-solid fa-ruler-vertical icon-float" style="font-size: 32px; color: #15803d; margin-bottom: 20px;"></i>
+            <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Đo và ghi nhật ký</h3>
+            <p style="font-size: 18px; color: #475569;">Đo chiều cao mầm cải hằng ngày.</p>
+            <span class="card-chip">Ghi chép 4 ngày</span>
+          </div>
+        </div>
+
+        <div class="badge-member anim-item anim-left" style="align-self: flex-start; background: #dcfce7;">
+          <i class="fa-solid fa-users" style="margin-right: 8px;"></i> Phụ trách: Hoàng Khôi, Bảo Khôi, Phong
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: GIAI ĐOẠN 3 -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">GIAI ĐOẠN 3 · NGÀY 6</p>
+      <h2 class="slide-title anim-item anim-left">Thu hoạch rau cải và nghiệm thu</h2>
+
+      <div style="flex-grow: 1; display: flex; gap: 48px; align-items: center;">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 13px;">
+          <div class="step-card anim-item anim-left">
+            <span class="step-num">1</span>
+            <div><strong style="color: #15803d;">Thu hoạch:</strong> Cắt sát gốc bằng kéo sạch.</div>
+          </div>
+          <div class="step-card anim-item anim-left">
+            <span class="step-num">2</span>
+            <div><strong style="color: #15803d;">Cân đo:</strong> Thống kê tổng sản lượng rau.</div>
+          </div>
+          <div class="step-card anim-item anim-left">
+            <span class="step-num">3</span>
+            <div><strong style="color: #15803d;">Vệ sinh:</strong> Làm sạch dụng cụ và thùng xốp.</div>
+          </div>
+          <div class="step-card anim-item anim-left">
+            <span class="step-num">4</span>
+            <div><strong style="color: #15803d;">Nghiệm thu:</strong> Chụp ảnh thành phẩm cuối cùng.</div>
+          </div>
+          <div class="badge-member anim-item anim-up" style="margin-top: 4px;">
+            <i class="fa-solid fa-award" style="margin-right: 8px;"></i> Phụ trách: Đức Nhật, Thắng &amp; Cả nhóm
+          </div>
+        </div>
+
+        <div class="anim-item anim-zoom photo-frame" style="flex: 1; height: 480px; border-radius: 16px; overflow: hidden; background: #f1f5f9;">
+          <img decoding="async" id="img-src-1" src="assets/photo_2.webp" alt="Thu hoạch rau cải xanh tươi" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: NHẬT KÝ TỔNG HỢP 3 CHẶNG -->
+    <section class="slide bg-light-mint">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">NHẬT KÝ HÌNH ẢNH THỰC TẾ</p>
+      <h2 class="slide-title anim-item anim-left">Tiến trình phát triển rau cải trong 6 ngày (Ngày 1–6)</h2>
+
+      <div style="flex-grow: 1; display: flex; gap: 24px; align-items: center;">
+        <div class="anim-item anim-pop" style="background: #ffffff; border-radius: 16px; overflow: hidden; flex: 1; border: 1px solid #e2e8f0;">
+          <div class="photo-frame" style="height: 260px; overflow: hidden;">
+            <img decoding="async" id="img-src-2" src="assets/photo_3.webp" alt="Ngày 1-2" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div style="padding: 24px;">
+            <p style="font-size: 15px; font-weight: 800; color: #15803d; margin-bottom: 6px;">NGÀY 1 – 2</p>
+            <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">Nảy mầm trắng</h3>
+            <p style="font-size: 18px; color: #475569;">Hạt trương nở và bám rễ đều.</p>
+          </div>
+        </div>
+
+        <div class="anim-item anim-pop" style="background: #ffffff; border-radius: 16px; overflow: hidden; flex: 1; border: 1px solid #e2e8f0;">
+          <div class="photo-frame" style="height: 260px; overflow: hidden;">
+            <img decoding="async" id="img-src-3" src="assets/photo_4.webp" alt="Ngày 3-4" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div style="padding: 24px;">
+            <p style="font-size: 15px; font-weight: 800; color: #15803d; margin-bottom: 6px;">NGÀY 3 – 4</p>
+            <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">Mở hai lá mầm</h3>
+            <p style="font-size: 18px; color: #475569;">Thân cải trắng mập cao 4cm.</p>
+          </div>
+        </div>
+
+        <div class="anim-item anim-pop" style="background: #dcfce7; border-radius: 16px; overflow: hidden; flex: 1; border: 1px solid #86efac;">
+          <div class="photo-frame" style="height: 260px; overflow: hidden;">
+            <img decoding="async" id="img-src-4" src="assets/photo_5.webp" alt="Ngày 5-6" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div style="padding: 24px;">
+            <p style="font-size: 15px; font-weight: 800; color: #166534; margin-bottom: 6px;">NGÀY 5 – 6</p>
+            <h3 style="font-size: 22px; font-weight: 700; color: #14532d; margin-bottom: 8px;">Đạt chuẩn thu hoạch</h3>
+            <p style="font-size: 18px; color: #166534;">Phủ xanh thùng xốp, cao 7cm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TOÀN CẢNH 6 MỐC SINH TRƯỞNG -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">NHẬT KÝ CHI TIẾT TỪNG NGÀY</p>
+      <h2 class="slide-title anim-item anim-left">Toàn cảnh 6 mốc sinh trưởng thực tế</h2>
+
+      <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px;">
+        <div style="display: flex; gap: 20px;">
+          <div class="anim-item anim-zoom" style="flex: 1; background: #f8faf9; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><span class="day-pill-badge">Ngày 1 · 6 ngày</span><img decoding="async" id="img-src-5" src="assets/photo_6.webp" alt="Ngày 1 · Gieo hạt" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; padding: 10px 16px;">Ngày 1 · Gieo hạt</p>
+          </div>
+          <div class="anim-item anim-zoom" style="flex: 1; background: #f8faf9; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><img decoding="async" src="assets/photo_3.webp" alt="Ngày 2 · Bén rễ" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; padding: 10px 16px;">Ngày 2 · Bén rễ</p>
+          </div>
+          <div class="anim-item anim-zoom" style="flex: 1; background: #f8faf9; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><img decoding="async" id="img-src-6" src="assets/photo_7.webp" alt="Ngày 3 · Chăm sóc" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; padding: 10px 16px;">Ngày 3 · Mở lá mầm</p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+          <div class="anim-item anim-zoom" style="flex: 1; background: #f8faf9; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><img decoding="async" src="assets/photo_4.webp" alt="Ngày 4 · Vươn cao" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; padding: 10px 16px;">Ngày 4 · Vươn cao</p>
+          </div>
+          <div class="anim-item anim-zoom" style="flex: 1; background: #f8faf9; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><img decoding="async" id="img-src-7" src="assets/photo_8.webp" alt="Ngày 5 · Xanh tốt" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; padding: 10px 16px;">Ngày 5 · Phủ xanh khay</p>
+          </div>
+          <div class="anim-item anim-zoom" style="flex: 1; background: #dcfce7; border-radius: 12px; overflow: hidden; border: 1px solid #86efac;">
+            <div class="photo-frame" style="height: 175px; overflow: hidden;"><img decoding="async" src="assets/photo_5.webp" alt="Ngày 6 · Thu hoạch" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <p style="font-size: 16px; font-weight: 700; color: #166534; padding: 10px 16px;">Ngày 6 · Thu hoạch</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE: KẾT QUẢ THEO DÕI SINH TRƯỞNG -->
+    <section class="slide bg-light-mint">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">SỐ LIỆU QUAN SÁT THỰC TẾ</p>
+      <h2 class="slide-title anim-item anim-left">Biểu đồ tăng trưởng chiều cao cây cải</h2>
+
+      <div style="flex-grow: 1; display: flex; gap: 36px; align-items: center;">
+        <div class="growth-chart">
+          <div class="growth-row anim-item anim-left">
+            <div class="growth-label"><span>Ngày 1 – 2 · Nảy mầm &amp; bén rễ</span><span style="color: #15803d;">~ 1.5 cm</span></div>
+            <div class="growth-track"><div class="growth-fill" data-w="25"></div></div>
+          </div>
+          <div class="growth-row anim-item anim-left">
+            <div class="growth-label"><span>Ngày 3 – 4 · Mở hai lá mầm</span><span style="color: #15803d;">~ 4.0 cm</span></div>
+            <div class="growth-track"><div class="growth-fill" data-w="58"></div></div>
+          </div>
+          <div class="growth-row anim-item anim-left">
+            <div class="growth-label"><span>Ngày 5 – 6 · Phủ xanh thu hoạch</span><span style="color: #15803d;">~ 7.0 cm</span></div>
+            <div class="growth-track"><div class="growth-fill" data-w="100"></div></div>
+          </div>
+        </div>
+
+        <div style="flex: 0.85; display: flex; flex-direction: column; gap: 16px;">
+          <div class="card-box anim-item anim-right" style="padding: 20px 24px;">
+            <p style="font-size: 14px; font-weight: 700; color: #15803d;">CHẤT LƯỢNG RAU</p>
+            <h3 style="font-size: 22px; font-weight: 800; margin-top: 4px;">100% Hữu cơ sạch</h3>
+            <p style="font-size: 15.5px; color: #475569; margin-top: 4px;">Không sử dụng phân bón hay thuốc hóa học.</p>
+          </div>
+          <div class="card-box anim-item anim-right" style="padding: 20px 24px;">
+            <p style="font-size: 14px; font-weight: 700; color: #15803d;">TỶ LỆ NẢY MẦM</p>
+            <h3 style="font-size: 22px; font-weight: 800; margin-top: 4px;">Phủ kín đều khay</h3>
+            <p style="font-size: 15.5px; color: #475569; margin-top: 4px;">Thân trắng mập, lá xanh tươi đồng đều.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: PHÂN CÔNG NHÓM -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">PHỐI HỢP NHÓM 1</p>
+      <h2 class="slide-title anim-item anim-left">Phân công nhiệm vụ rõ ràng, hiệu quả</h2>
+
+      <div style="flex-grow: 1; display: flex; align-items: center;">
+        <table class="anim-item anim-up">
+          <thead>
+            <tr>
+              <th>Giai đoạn</th>
+              <th>Thành viên phụ trách</th>
+              <th>Nhiệm vụ chính</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="anim-item anim-left">
+              <td style="font-weight: 700; color: #15803d;">Ngày 1</td>
+              <td style="font-weight: 700;">Rin, Bảo, Phát</td>
+              <td>Chuẩn bị vật tư và gieo hạt cải</td>
+            </tr>
+            <tr class="anim-item anim-left">
+              <td style="font-weight: 700; color: #15803d;">Ngày 2 – 5</td>
+              <td style="font-weight: 700;">Hoàng Khôi, Bảo Khôi, Phong</td>
+              <td>Tưới nước, giữ ẩm và đo sinh trưởng</td>
+            </tr>
+            <tr class="anim-item anim-left">
+              <td style="font-weight: 700; color: #15803d;">Ngày 6</td>
+              <td style="font-weight: 700;">Đức Nhật, Thắng &amp; Cả nhóm</td>
+              <td>Thu hoạch, vệ sinh và nghiệm thu</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE: BÀI HỌC KINH NGHIỆM -->
+    <section class="slide bg-light-mint">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">ĐÚC KẾT SAU THỰC HÀNH</p>
+      <h2 class="slide-title anim-item anim-left">Bài học kinh nghiệm của Nhóm 1</h2>
+
+      <div style="flex-grow: 1; display: flex; align-items: center; gap: 28px;">
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <i class="fa-solid fa-hand-holding-droplet icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Kỹ thuật chăm sóc</h3>
+          <p style="font-size: 17px; color: #475569;">Biết cách làm tơi đất, tưới phun sương vừa đủ để hạt không bị trôi hay úng rễ.</p>
+        </div>
+
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <i class="fa-solid fa-clipboard-check icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Kiên nhẫn &amp; Ghi chép</h3>
+          <p style="font-size: 17px; color: #475569;">Theo dõi sự thay đổi mỗi ngày giúp hiểu rõ quy trình phát triển tự nhiên của cây.</p>
+        </div>
+
+        <div class="card-box anim-item anim-pop" style="flex: 1;">
+          <div style="width: 54px; height: 54px; border-radius: 12px; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <i class="fa-solid fa-people-group icon-float" style="font-size: 24px; color: #15803d;"></i>
+          </div>
+          <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Đoàn kết làm việc nhóm</h3>
+          <p style="font-size: 17px; color: #475569;">Phối hợp trách nhiệm giữa 8 thành viên để tạo ra nguồn rau sạch an toàn.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE: LƯU Ý KỸ THUẬT & KHẮC PHỤC KHÓ KHĂN -->
+    <section class="slide bg-pure-white">
+      <p class="eyebrow anim-item anim-down" style="color: #15803d;">KINH NGHIỆM THỰC TẾ</p>
+      <h2 class="slide-title anim-item anim-left">Lưu ý kỹ thuật để rau phát triển đều</h2>
+
+      <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px;">
+        <div class="step-card anim-item anim-left">
+          <span class="step-num">1</span>
+          <div><strong style="color: #15803d;">Không tưới quá đẫm:</strong> Chỉ phun sương nhẹ 2 lần/ngày để tránh trôi hạt về một góc hoặc gây úng rễ non.</div>
+        </div>
+        <div class="step-card anim-item anim-left">
+          <span class="step-num">2</span>
+          <div><strong style="color: #15803d;">Điều chỉnh ánh sáng:</strong> Đặt thùng xốp nơi có ánh sáng tự nhiên dịu nhẹ, che mát khi trời nắng gắt buổi trưa.</div>
+        </div>
+        <div class="step-card anim-item anim-left">
+          <span class="step-num">3</span>
+          <div><strong style="color: #15803d;">Kiểm tra sâu bệnh tự nhiên:</strong> Quan sát mặt lá hằng ngày, loại bỏ lá úa kịp thời mà không dùng thuốc hóa học.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: KẾT THÚC -->
+    <section class="slide bg-dark-forest" style="justify-content: center; align-items: center; text-align: center;">
+      <p class="eyebrow anim-item anim-down" style="color: #84cc16; font-size: 16px; margin-bottom: 16px;">
+        HOÀN THÀNH THỰC HÀNH
+      </p>
+      <h2 class="anim-item anim-zoom hero-gradient-text" style="font-size: 54px; font-weight: 800; line-height: 1.18; padding: 4px 0; max-width: 820px;">
+        Cảm ơn thầy cô và các bạn đã lắng nghe!
+      </h2>
+      <p class="anim-item anim-up" style="font-size: 20px; color: #cbd5e1; margin-top: 20px;">
+        Nhóm 1 · Lớp 7C · Trường TH&amp;THCS Phúc Đồng
+      </p>
+      <div class="end-metrics anim-item anim-up">
+        <div class="end-metric-pill"><strong>6 Ngày</strong> Thực hành</div>
+        <div class="end-metric-pill"><strong>8 Thành viên</strong> Nhóm 1</div>
+        <div class="end-metric-pill"><strong>100%</strong> Rau cải hữu cơ</div>
+      </div>
+      <div class="anim-item anim-pop accent-bar-anim" style="width: 96px; height: 4px; background: #84cc16; margin-top: 28px; border-radius: 999px;"></div>
+    </section>
+
+    <div id="slide-credit" class="slide-credit on-dark">Created by Duc Nhat</div>
+  </div>
+
+  <!-- THANH ĐIỀU KHIỂN TRÌNH CHIẾU -->
+  <div id="player-controls">
+    <button class="ctrl-btn" onclick="prevSlide()" title="Trang trước (Mũi tên trái)">
+      <i class="fa-solid fa-chevron-left"></i> Trước
+    </button>
+    <span class="slide-counter" id="counter">1 / 13</span>
+    <div class="quick-dots" id="quick-dots" aria-label="Chọn nhanh slide"></div>
+    <button class="ctrl-btn" onclick="nextSlide()" title="Trang tiếp (Mũi tên phải)">
+      Sau <i class="fa-solid fa-chevron-right"></i>
+    </button>
+    <div style="width: 1px; height: 18px; background: rgba(255,255,255,0.2);"></div>
+    <button class="ctrl-btn" id="btn-autoplay" onclick="toggleAutoPlay()" title="Bật/tắt tự động chuyển slide">
+      <i class="fa-solid fa-pause" id="autoplay-icon"></i> <span id="autoplay-text">Tự chuyển: Tắt</span>
+    </button>
+    <button class="ctrl-btn" onclick="replayCurrentSlide()" title="Chạy lại hiệu ứng trang này">
+      <i class="fa-solid fa-rotate-right"></i> Bung lại
+    </button>
+    <button class="ctrl-btn active-mode" id="btn-fx" onclick="toggleFx()" title="Bật/tắt hiệu ứng nâng cao">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> FX
+    </button>
+    <button class="ctrl-btn active-mode" id="btn-sound" onclick="toggleSound()" title="Bật/tắt âm thanh trình chiếu">
+      <i class="fa-solid fa-volume-high" id="sound-icon"></i> <span id="sound-text">Âm thanh</span>
+    </button>
+    <button class="ctrl-btn" onclick="toggleFullScreen()" title="Toàn màn hình (F)">
+      <i class="fa-solid fa-expand"></i>
+    </button>
+  </div>
+
+  <div id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <div id="photo-lightbox-stage">
+      <img decoding="async" id="photo-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
+      <div id="photo-lightbox-tags"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progress-bar');
+    const viewport = document.getElementById('presentation-viewport');
+    let currentIndex = 0;
+    let isAutoPlaying = false;
+    let fxEnabled = true;
+    let slideTimer = null;
+    let itemTimers = [];
+
+    // 1. Tạo hạt ánh sáng bay nền sân khấu
+    const stageParticles = document.getElementById('stage-particles');
+    if (stageParticles) {
+      for (let i = 0; i < 28; i++) {
+        const d = document.createElement('span');
+        d.className = 'stage-dot';
+        const size = 3 + (i % 5);
+        d.style.width = size + 'px';
+        d.style.height = size + 'px';
+        d.style.left = ((i * 19 + (i % 4) * 5) % 98) + '%';
+        d.style.setProperty('--dur', (7 + (i % 6) * 1.4).toFixed(1) + 's');
+        d.style.setProperty('--delay', (-((i * 9) % 10)).toFixed(1) + 's');
+        d.style.setProperty('--drift', ((i % 2 === 0 ? 1 : -1) * (15 + (i % 5) * 10)) + 'px');
+        stageParticles.appendChild(d);
+      }
+
+    }
+
+    // 2. Co giãn khung trình chiếu trên máy tính; trên điện thoại (<=900px) dùng giao diện dọc tràn màn hình
+    function fitViewport() {
+      if (window.innerWidth <= 900) {
+        viewport.style.transform = 'none';
+        return;
+      }
+      const bottomReserve = document.fullscreenElement ? 12 : 72;
+      const scaleX = window.innerWidth / 1280;
+      const scaleY = (window.innerHeight - bottomReserve) / 720;
+      const scale = Math.max(0.25, Math.min(scaleX, scaleY) * 0.96);
+      viewport.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitViewport);
+    fitViewport();
+
+    // 3. Hiệu ứng pháo sáng chúc mừng khi tới Slide cuối
+    function launchCelebration() {
+      if (!fxEnabled) return;
+      const colors = ['#84cc16', '#22c55e', '#bef264', '#facc15', '#38bdf8'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      for (let i = 0; i < 36; i++) {
+        const c = document.createElement('span');
+        c.className = 'confetti-dot';
+        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.3;
+        const dist = 120 + Math.random() * 220;
+        c.style.left = cx + 'px';
+        c.style.top = cy + 'px';
+        c.style.background = colors[i % colors.length];
+        c.style.transition = 'transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.1s ease';
+        document.body.appendChild(c);
+        requestAnimationFrame(() => {
+          c.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist + 40}px) rotate(${Math.random() * 360}deg) scale(0.3)`;
+          c.style.opacity = '0';
+        });
+        setTimeout(() => c.remove(), 1150);
+      }
+    }
+
+    // 4. Hiệu ứng tự bung lần lượt từng phần tử trên slide hiện tại
+    function triggerSlideAnimations(slide) {
+      itemTimers.forEach(t => clearTimeout(t));
+      itemTimers = [];
+
+      const items = slide.querySelectorAll('.anim-item');
+      items.forEach(el => el.classList.remove('revealed'));
+
+      items.forEach((el, idx) => {
+        const delay = fxEnabled ? (110 + idx * 145) : 0;
+        const timer = setTimeout(() => {
+          el.classList.add('revealed');
+        }, delay);
+        itemTimers.push(timer);
+      });
+
+      clearTimeout(slideTimer);
+      if (isAutoPlaying) {
+        const totalRevealTime = (fxEnabled ? (110 + items.length * 145) : 0) + 2600;
+        slideTimer = setTimeout(() => {
+          if (currentIndex < slides.length - 1) {
+            goToSlide(currentIndex + 1);
+          } else {
+            toggleAutoPlay(false);
+          }
+        }, totalRevealTime);
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+
+      const prevIdx = currentIndex;
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev-exit');
+        if (i < index) s.classList.add('prev-exit');
+      });
+
+      currentIndex = index;
+      slides[currentIndex].classList.add('active');
+
+      counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+
+      triggerSlideAnimations(slides[currentIndex]);
+      if (currentIndex === slides.length - 1 && prevIdx !== currentIndex) {
+        setTimeout(launchCelebration, 550);
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < slides.length - 1) {
+        goToSlide(currentIndex + 1);
+      } else {
+        goToSlide(0);
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    function replayCurrentSlide() {
+      triggerSlideAnimations(slides[currentIndex]);
+    }
+
+    function toggleAutoPlay(forceState) {
+      isAutoPlaying = typeof forceState === 'boolean' ? forceState : !isAutoPlaying;
+      const btn = document.getElementById('btn-autoplay');
+      const icon = document.getElementById('autoplay-icon');
+      const text = document.getElementById('autoplay-text');
+
+      if (isAutoPlaying) {
+        btn.classList.add('active-mode');
+        icon.className = 'fa-solid fa-play';
+        text.textContent = 'Tự chuyển: Bật';
+        triggerSlideAnimations(slides[currentIndex]);
+      } else {
+        btn.classList.remove('active-mode');
+        icon.className = 'fa-solid fa-pause';
+        text.textContent = 'Tự chuyển: Tắt';
+        clearTimeout(slideTimer);
+      }
+    }
+
+    function toggleFx() {
+      fxEnabled = !fxEnabled;
+      document.body.classList.toggle('fx-off', !fxEnabled);
+      const btn = document.getElementById('btn-fx');
+      if (btn) btn.classList.toggle('active-mode', fxEnabled);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 5. Nghiêng 3D khi rê chuột vào các thẻ .card-box
+    document.querySelectorAll('.card-box').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        if (!fxEnabled) return;
+        const r = card.getBoundingClientRect();
+        const rx = (((e.clientY - r.top) / r.height) - 0.5) * -8;
+        const ry = (((e.clientX - r.left) / r.width) - 0.5) * 8;
+        card.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // 6. Nhấn vào ảnh để phóng to (kèm nhãn tên nếu là ảnh tập thể)
+    const lb = document.getElementById('photo-lightbox');
+    const lbImg = document.getElementById('photo-lightbox-img');
+    const lbTags = document.getElementById('photo-lightbox-tags');
+    document.querySelectorAll('.photo-frame').forEach(frame => {
+      frame.addEventListener('click', e => {
+        e.stopPropagation();
+        const img = frame.querySelector('img');
+        if (!img || !lb || !lbImg) return;
+        lbImg.src = img.src;
+        lbImg.alt = img.alt || 'Ảnh thực hành trồng rau cải sạch';
+        if (lbTags) {
+          lbTags.innerHTML = '';
+          if (frame.dataset.teamPhoto === '1') {
+            frame.querySelectorAll('.team-tag').forEach(tag => {
+              lbTags.appendChild(tag.cloneNode(true));
+            });
+          }
+        }
+        lb.classList.add('open');
+        if (isAutoPlaying) toggleAutoPlay(false);
+      });
+    });
+    if (lb) {
+      lb.addEventListener('click', () => lb.classList.remove('open'));
+    }
+
+    // 7. Điều khiển bàn phím & vuốt trên màn hình cảm ứng
+    document.addEventListener('keydown', (e) => {
+      if (lb && lb.classList.contains('open')) {
+        if (e.key === 'Escape') lb.classList.remove('open');
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullScreen();
+      } else if (e.key.toLowerCase() === 'p') {
+        toggleAutoPlay();
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 48) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Khởi chạy ngay trang đầu tiên
+    goToSlide(0);
+  </script>
+
+  <script>
+    (function () {
+      // A. Tạo chấm nhảy nhanh từng slide (1-9)
+      const qWrap = document.getElementById('quick-dots');
+      const allSlides = document.querySelectorAll('.slide');
+      if (qWrap && allSlides.length) {
+        const qDots = Array.from(allSlides).map((_, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'q-dot' + (i === 0 ? ' active' : '');
+          b.title = `Tới Slide ${i + 1}`;
+          b.setAttribute('aria-label', `Tới Slide ${i + 1}`);
+          b.addEventListener('click', () => goToSlide(i));
+          qWrap.appendChild(b);
+          return b;
+        });
+
+        const origGoTo = window.goToSlide;
+        if (typeof origGoTo === 'function') {
+          window.goToSlide = function (idx) {
+            origGoTo(idx);
+            qDots.forEach((d, k) => d.classList.toggle('active', k === currentIndex));
+          };
+        }
+      }
+
+
+
+      // C. Sóng sáng khi click chuột
+      document.addEventListener('click', e => {
+        if (!fxEnabled) return;
+        const rp = document.createElement('span');
+        rp.className = 'slide-ripple';
+        rp.style.left = e.clientX + 'px';
+        rp.style.top = e.clientY + 'px';
+        document.body.appendChild(rp);
+        setTimeout(() => rp.remove(), 580);
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const fwCanvas = document.getElementById('stage-fireworks');
+      const fwCtx = fwCanvas ? fwCanvas.getContext('2d') : null;
+      if (!fwCanvas || !fwCtx) return;
+
+      function resizeFw() {
+        fwCanvas.width = window.innerWidth;
+        fwCanvas.height = window.innerHeight;
+      }
+      resizeFw();
+      window.addEventListener('resize', resizeFw);
+
+      const palettes = [
+        ['#d9f99d', '#84cc16', '#ffffff'], // Xanh chuối & ngọc trai
+        ['#fef08a', '#f59e0b', '#ffffff'], // Vàng kim & hổ phách
+        ['#6ee7b7', '#10b981', '#ecfdf5'], // Lục bảo
+        ['#bae6fd', '#38bdf8', '#f0f9ff'], // Xanh da trời
+        ['#fbcfe8', '#f472b6', '#fff1f2'], // Hồng đào
+        ['#ddd6fe', '#a78bfa', '#f5f3ff'], // Tím lavender
+        ['#fed7aa', '#fb923c', '#fff7ed']  // Cam san hô
+      ];
+
+      let rockets = [];
+      let sparks = [];
+      let flashes = [];
+
+      function spawnRocket(isFinale) {
+        const w = fwCanvas.width;
+        const h = fwCanvas.height;
+        const sideLeft = Math.random() < 0.5;
+        const x = isFinale
+          ? (0.10 + Math.random() * 0.80) * w
+          : (sideLeft ? (0.03 + Math.random() * 0.14) : (0.83 + Math.random() * 0.14)) * w;
+        const targetY = (0.10 + Math.random() * 0.36) * h;
+        const palette = palettes[Math.floor(Math.random() * palettes.length)];
+        const type = Math.floor(Math.random() * 10); // 10 loại pháo hoa khác nhau
+        if (typeof window.playRocketWhoosh === 'function') {
+          window.playRocketWhoosh(Boolean(isFinale));
+        }
+        rockets.push({
+          x, y: h + 10, px: x, py: h + 10,
+          vx: (Math.random() - 0.5) * 1.0,
+          vy: -(8.6 + Math.random() * 3.2),
+          targetY, palette, type,
+          isFinale: Boolean(isFinale)
+        });
+      }
+
+      function addSpark(x, y, vx, vy, color, size, decay, gravity, drag, twinkle, split) {
+        sparks.push({
+          x, y, px: x, py: y,
+          vx, vy, alpha: 1, decay, gravity, drag, color, size, twinkle, split: Boolean(split)
+        });
+      }
+
+      function explode(x, y, palette, type, isFinale) {
+        if (typeof window.playRealisticFirework === 'function') {
+          window.playRealisticFirework(isFinale);
+        }
+        flashes.push({ x, y, r: 8, maxR: isFinale ? 82 : 60, alpha: 0.85, color: palette[0] });
+        const mult = isFinale ? 1.35 : 1.0;
+
+        if (type === 0) {
+          // 1. Hoa cúc kép (Double Chrysanthemum)
+          const n = Math.round(38 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.12;
+            const sp = (2.2 + Math.random() * 2.8) * mult;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 4 === 0 ? palette[2] : palette[0], 1.9, 0.012, 0.036, 0.978, true);
+          }
+          for (let i = 0; i < 18; i++) {
+            const a = (Math.PI * 2 * i) / 18 + 0.15;
+            const sp = 1.2 + Math.random() * 1.1;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, palette[1], 1.6, 0.015, 0.03, 0.975, false);
+          }
+        } else if (type === 1) {
+          // 2. Liễu rủ vàng kim (Golden Willow)
+          const n = Math.round(36 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.18;
+            const sp = 1.8 + Math.random() * 2.6;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 3 === 0 ? '#fef08a' : palette[0], 1.5, 0.0075, 0.058, 0.968, true);
+          }
+        } else if (type === 2) {
+          // 3. Bông hoa 5 cánh (5-Petal Star)
+          const n = Math.round(45 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n;
+            const shape = 1 + 0.52 * Math.cos(5 * a);
+            const sp = (1.9 * shape) + Math.random() * 0.35;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 2 === 0 ? palette[0] : palette[2], 2.0, 0.012, 0.03, 0.98, true);
+          }
+        } else if (type === 3) {
+          // 4. Vòng nhẫn kép (Saturn Ring)
+          const ringCount = Math.round(32 * mult);
+          const tilt = (Math.random() - 0.5) * 0.6;
+          for (let i = 0; i < ringCount; i++) {
+            const a = (Math.PI * 2 * i) / ringCount;
+            const vx = Math.cos(a) * 3.1;
+            const vy = Math.sin(a) * 1.4;
+            const rvx = vx * Math.cos(tilt) - vy * Math.sin(tilt);
+            const rvy = vx * Math.sin(tilt) + vy * Math.cos(tilt);
+            addSpark(x, y, rvx, rvy, palette[0], 2.0, 0.013, 0.028, 0.982, false);
+          }
+          for (let i = 0; i < 16; i++) {
+            const a = (Math.PI * 2 * i) / 16;
+            addSpark(x, y, Math.cos(a) * 1.3, Math.sin(a) * 1.3, palette[2], 1.7, 0.016, 0.025, 0.975, true);
+          }
+        } else if (type === 4) {
+          // 5. Chùm nổ rắc sao lấp lánh (Glitter Crackle)
+          const n = Math.round(44 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 1.0 + Math.random() * 3.8;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 3 === 0 ? '#ffffff' : palette[i % 2], 1.8 + Math.random() * 1.1, 0.010 + Math.random() * 0.008, 0.04, 0.974, true);
+          }
+        } else if (type === 5) {
+          // 6. Xoắn ốc ngân hà (Spiral Vortex)
+          const arms = 3;
+          const perArm = Math.round(14 * mult);
+          for (let arm = 0; arm < arms; arm++) {
+            const baseA = (Math.PI * 2 * arm) / arms;
+            for (let k = 1; k <= perArm; k++) {
+              const a = baseA + k * 0.24;
+              const sp = 0.7 + k * 0.22;
+              addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, k % 3 === 0 ? palette[2] : palette[0], 1.8, 0.012, 0.028, 0.98, true);
+            }
+          }
+        } else if (type === 6) {
+          // 7. Pháo nổ 2 tầng liên hoàn (Crossette Secondary Burst)
+          const n = 8;
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.2;
+            const sp = 2.6 + Math.random() * 0.8;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, palette[0], 2.8, 0.022, 0.032, 0.98, false, true);
+          }
+        } else if (type === 7) {
+          // 8. Bông hoa thược dược 8 cánh (8-Petal Dahlia)
+          const n = Math.round(52 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n;
+            const shape = 0.85 + 0.55 * Math.abs(Math.cos(4 * a));
+            const sp = 1.9 * shape;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 3 === 0 ? palette[1] : palette[0], 1.9, 0.012, 0.032, 0.978, true);
+          }
+        } else if (type === 8) {
+          // 9. Chùm sao chổi hình quạt (Comet Fan)
+          const n = Math.round(24 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = -Math.PI * 0.9 + (Math.PI * 0.8 * i) / (n - 1);
+            const sp = 2.8 + (i % 2) * 1.1;
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 2 === 0 ? palette[0] : palette[2], 2.4, 0.011, 0.045, 0.976, false);
+          }
+        } else {
+          // 10. Pháo cầu vồng đa sắc (Rainbow Multicolor Burst)
+          const n = Math.round(44 * mult);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.14;
+            const sp = 1.8 + Math.random() * 3.0;
+            const c = palettes[i % palettes.length][0];
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, c, 2.0, 0.011, 0.036, 0.978, true);
+          }
+        }
+      }
+
+      let lastLaunch = 0;
+      function loopFireworks(ts) {
+        if (!fxEnabled) {
+          fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+          rockets = []; sparks = []; flashes = [];
+          requestAnimationFrame(loopFireworks);
+          return;
+        }
+
+        fwCtx.globalCompositeOperation = 'destination-out';
+        fwCtx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+        fwCtx.globalCompositeOperation = 'lighter';
+
+        const onLastSlide = currentIndex === document.querySelectorAll('.slide').length - 1;
+        const launchGap = onLastSlide ? 360 : 1050;
+        if (ts - lastLaunch > launchGap) {
+          lastLaunch = ts;
+          spawnRocket(onLastSlide);
+          if (onLastSlide && Math.random() > 0.35) spawnRocket(true);
+        }
+
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.r += (f.maxR - f.r) * 0.22;
+          f.alpha -= 0.045;
+          if (f.alpha <= 0) { flashes.splice(i, 1); continue; }
+          const grad = fwCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha * 0.78})`);
+          grad.addColorStop(0.4, f.color);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          fwCtx.globalAlpha = f.alpha;
+          fwCtx.fillStyle = grad;
+          fwCtx.beginPath();
+          fwCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.px = r.x; r.py = r.y;
+          r.x += r.vx; r.y += r.vy;
+          r.vy += 0.075;
+
+          fwCtx.globalAlpha = 0.92;
+          fwCtx.strokeStyle = r.palette[0];
+          fwCtx.lineWidth = 2.2;
+          fwCtx.beginPath();
+          fwCtx.moveTo(r.px, r.py);
+          fwCtx.lineTo(r.x, r.y);
+          fwCtx.stroke();
+
+          if (r.y <= r.targetY || r.vy >= -0.4) {
+            explode(r.x, r.y, r.palette, r.type, r.isFinale);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.px = s.x; s.py = s.y;
+          s.x += s.vx; s.y += s.vy;
+          s.vy += s.gravity;
+          s.vx *= s.drag;
+          s.vy *= 0.988;
+          s.alpha -= s.decay;
+
+          if (s.split && s.alpha <= 0.55) {
+            s.split = false;
+            const subPal = palettes[Math.floor(Math.random() * palettes.length)];
+            for (let k = 0; k < 7; k++) {
+              const sa = (Math.PI * 2 * k) / 7;
+              addSpark(s.x, s.y, Math.cos(sa) * 1.8, Math.sin(sa) * 1.8, subPal[0], 1.5, 0.02, 0.04, 0.97, true, false);
+            }
+          }
+
+          if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+
+          const flicker = s.twinkle && s.alpha < 0.65 ? (Math.random() > 0.35 ? 1 : 0.18) : 1;
+          fwCtx.globalAlpha = Math.max(0, s.alpha * flicker);
+          fwCtx.strokeStyle = s.color;
+          fwCtx.lineWidth = s.size;
+          fwCtx.lineCap = 'round';
+          fwCtx.beginPath();
+          fwCtx.moveTo(s.px, s.py);
+          fwCtx.lineTo(s.x, s.y);
+          fwCtx.stroke();
+        }
+        fwCtx.globalAlpha = 1;
+        requestAnimationFrame(loopFireworks);
+      }
+      requestAnimationFrame(loopFireworks);
+
+      window.triggerEncoreFireworks = function () {
+        if (!fxEnabled) return;
+        [0, 120, 260, 420, 600, 800, 1020].forEach(d => {
+          setTimeout(() => spawnRocket(true), d);
+        });
+      };
+
+      const origGoToFw = window.goToSlide;
+      if (typeof origGoToFw === 'function') {
+        window.goToSlide = function (idx) {
+          origGoToFw(idx);
+          if (idx === document.querySelectorAll('.slide').length - 1 && fxEnabled) {
+            const delays = [0, 120, 240, 380, 520, 680, 840, 1020, 1220, 1440, 1680, 1920];
+            delays.forEach(d => {
+              setTimeout(() => {
+                if (fxEnabled && currentIndex === document.querySelectorAll('.slide').length - 1) {
+                  spawnRocket(true);
+                }
+              }, d);
+            });
+          }
+        };
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      let wheelLock = false;
+      window.addEventListener('wheel', function (e) {
+        if (window.innerWidth <= 900) return;
+        const lb = document.getElementById('photo-lightbox');
+        if (lb && lb.classList.contains('open')) return;
+        if (wheelLock || Math.abs(e.deltaY) < 22) return;
+        wheelLock = true;
+        if (e.deltaY > 0) nextSlide();
+        else prevSlide();
+        setTimeout(() => { wheelLock = false; }, 620);
+      }, { passive: true });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      let soundEnabled = true;
+      let audioCtx = null;
+      let masterNoiseBuf = null;
+      let reverbBuf = null;
+      let whistleBuffer = null;
+      let decodingStarted = false;
+      let lastFwSoundTime = 0;
+      let fwCounter = 0;
+      let lastWhistleTime = 0;
+
+      const whistleUri = "assets/audio_1.mp3";
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+
+          window._fwComp = audioCtx.createDynamicsCompressor();
+          window._fwComp.threshold.value = -10;
+          window._fwComp.ratio.value = 6;
+          window._fwComp.connect(audioCtx.destination);
+
+          const len = Math.floor(audioCtx.sampleRate * 1.5);
+          masterNoiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = masterNoiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+          const revLen = Math.floor(audioCtx.sampleRate * 1.1);
+          reverbBuf = audioCtx.createBuffer(2, revLen, audioCtx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const rData = reverbBuf.getChannelData(ch);
+            for (let i = 0; i < revLen; i++) {
+              rData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / revLen, 3.2);
+            }
+          }
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!decodingStarted && audioCtx) {
+          decodingStarted = true;
+          fetch(whistleUri)
+            .then(r => r.arrayBuffer())
+            .then(ab => audioCtx.decodeAudioData(ab))
+            .then(b => whistleBuffer = b)
+            .catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      ['click', 'keydown', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, () => {
+          if (soundEnabled) ensureAudio();
+        }, { once: true, passive: true });
+      });
+
+      window.toggleSound = function () {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('btn-sound');
+        const icon = document.getElementById('sound-icon');
+        if (btn) btn.classList.toggle('active-mode', soundEnabled);
+        if (icon) icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+        if (soundEnabled) ensureAudio();
+      };
+
+      // Tiếng chuyển slide êm dịu
+      function playSlideSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.04, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+
+      // 1. Tiếng RÍT khi bắn khớp đúng nhịp bay lên (~1.1s) tới lúc nổ (4-5 quả có 1 rít)
+      window.playRocketWhoosh = function (isFinale) {
+        const ctx = ensureAudio();
+        if (!ctx || ctx.state !== 'running' || !whistleBuffer) return;
+        fwCounter++;
+        const nowMs = performance.now();
+        const allowWhistle = (fwCounter % 5 === 1) && (nowMs - lastWhistleTime > (isFinale ? 4000 : 5500));
+        if (!allowWhistle) return;
+        lastWhistleTime = nowMs;
+
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = whistleBuffer;
+        const gain = ctx.createGain();
+        const vol = isFinale ? 0.72 : 0.30;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+        gain.gain.setValueAtTime(vol, now + 0.98);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.12);
+        src.connect(gain);
+        gain.connect(window._fwComp || ctx.destination);
+        // Phát đoạn rít 0.34s -> 1.46s (dài 1.12s) để kết thúc đúng khoảnh khắc quả pháo nổ
+        src.start(now, 0.34, 1.12);
+      };
+
+      // 2. Tiếng BÙM tự tổng hợp + đuôi RÍT/XÌ tàn sao sau khi bùm lấy từ MP3 thật
+      window.playRealisticFirework = function (isFinale) {
+        const ctx = ensureAudio();
+        if (!ctx || ctx.state !== 'running' || !masterNoiseBuf) return;
+        const nowMs = performance.now();
+        const minGap = 45;
+        if (nowMs - lastFwSoundTime < minGap) return;
+        lastFwSoundTime = nowMs;
+
+        const now = ctx.currentTime;
+        const vol = isFinale ? 1.25 : 0.62;
+        const outNode = window._fwComp || ctx.destination;
+
+        const convolver = ctx.createConvolver();
+        convolver.buffer = reverbBuf;
+        const revGain = ctx.createGain();
+        revGain.gain.value = 0.42;
+        convolver.connect(revGain);
+        revGain.connect(outNode);
+
+        // A. Tiếng BÙM (do mình làm)
+        const punch = ctx.createOscillator();
+        const punchGain = ctx.createGain();
+        punch.type = 'sine';
+        punch.frequency.setValueAtTime(230 + Math.random() * 35, now);
+        punch.frequency.exponentialRampToValueAtTime(72, now + 0.22);
+        punchGain.gain.setValueAtTime(0.001, now);
+        punchGain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        punch.connect(punchGain);
+        punchGain.connect(outNode);
+        punchGain.connect(convolver);
+        punch.start(now);
+        punch.stop(now + 0.34);
+
+        const boomSrc = ctx.createBufferSource();
+        boomSrc.buffer = masterNoiseBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(520, now);
+        lp.frequency.exponentialRampToValueAtTime(140, now + 0.42);
+        lp.Q.value = 1.0;
+        const boomGain = ctx.createGain();
+        boomGain.gain.setValueAtTime(0.001, now);
+        boomGain.gain.linearRampToValueAtTime(vol * 1.1, now + 0.015);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        boomSrc.connect(lp);
+        lp.connect(boomGain);
+        boomGain.connect(outNode);
+        boomGain.connect(convolver);
+        boomSrc.start(now, Math.random() * 0.2, 0.50);
+
+        // B. Tiếng XÌ/RÍT tàn sao sau khi bùm lấy đúng đoạn 2.00s -> 3.85s của MP3 gốc
+        if (whistleBuffer && whistleBuffer.duration > 3.5) {
+          const tailSrc = ctx.createBufferSource();
+          tailSrc.buffer = whistleBuffer;
+          const tailGain = ctx.createGain();
+          const tailVol = isFinale ? 0.85 : 0.34;
+          tailGain.gain.setValueAtTime(0.001, now + 0.08);
+          tailGain.gain.linearRampToValueAtTime(tailVol, now + 0.14);
+          tailGain.gain.setValueAtTime(tailVol, now + 1.65);
+          tailGain.gain.exponentialRampToValueAtTime(0.001, now + 1.92);
+          tailSrc.connect(tailGain);
+          tailGain.connect(outNode);
+          tailSrc.start(now + 0.08, 2.00, 1.85);
+        }
+      };
+
+      const origGoToAudio = window.goToSlide;
+      let lastSlideIdx = 0;
+      if (typeof origGoToAudio === 'function') {
+        window.goToSlide = function (idx) {
+          origGoToAudio(idx);
+          if (idx !== lastSlideIdx) {
+            lastSlideIdx = idx;
+            playSlideSound();
+          }
+        };
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      const modal = document.getElementById('welcome-guide-backdrop');
+      const closeBtn = document.getElementById('close-welcome-guide');
+      const xBtn = document.getElementById('wg-x-btn');
+      if (!modal) return;
+
+      let hidden = false;
+      try { hidden = sessionStorage.getItem('hide_welcome_guide') === '1'; } catch (_) {}
+      if (!hidden) modal.classList.add('show');
+
+      function dismissGuide() {
+        modal.classList.remove('show');
+        try { sessionStorage.setItem('hide_welcome_guide', '1'); } catch (_) {}
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', dismissGuide);
+      if (xBtn) xBtn.addEventListener('click', dismissGuide);
+      modal.addEventListener('click', e => {
+        if (e.target === modal) dismissGuide();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) dismissGuide();
+      });
+    })();
+  </script>
+  <script>
+    document.addEventListener('keydown', function (e) {
+      if (e.key.toLowerCase() === 'b' && typeof window.triggerEncoreFireworks === 'function') {
+        window.triggerEncoreFireworks();
+      }
+    });
+  </script>
+
+  <script>
+    (function () {
+      function syncFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.body.classList.toggle('is-fullscreen', isFs);
+        if (typeof fitViewport === 'function') fitViewport();
+      }
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+
+      document.addEventListener('keydown', function (e) {
+        const k = e.key.toLowerCase();
+        if (k === 'm' && typeof window.toggleSound === 'function') {
+          window.toggleSound();
+        } else if (k === 'h') {
+          document.body.classList.toggle('controls-hidden');
+        }
+      });
+    })();
+  </script>
+
+  <style>
+    #rau-cookie-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      max-width: 390px;
+      z-index: 950;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    #rau-cookie-bar[hidden],
+    body.is-fullscreen #rau-cookie-bar { display: none !important; }
+    #rau-cookie-bar .rc-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    #rau-cookie-bar .rc-btn {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #f8fafc;
+    }
+    #rau-cookie-bar .rc-accept { background: #10b981; color: #052e16; border-color: #10b981; }
+    #rau-privacy-modal {
+      position: fixed; inset: 0; z-index: 1100;
+      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    #rau-privacy-modal[hidden] { display: none !important; }
+    #rau-privacy-modal .rpm-card {
+      background: #0f172a; color: #f8fafc; border: 1px solid rgba(52, 211, 153, 0.38);
+      border-radius: 18px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto;
+      padding: 22px; font-size: 0.88rem; line-height: 1.6;
+    }
+    #rau-privacy-modal ul { padding-left: 18px; margin: 8px 0 12px; }
+  </style>
+
+  <div id="rau-cookie-bar" hidden role="dialog" aria-label="Tùy chọn Cookie">
+    <div><strong>🍪 Quyền riêng tư (Luật 91/2025/QH15):</strong> Trang bài thuyết trình có dùng Google Analytics đếm lượt xem ẩn danh. Bạn có đồng ý bật cookie thống kê không?</div>
+    <div class="rc-actions">
+      <button type="button" class="rc-btn rc-accept" id="rc-accept-btn">Đồng ý thống kê</button>
+      <button type="button" class="rc-btn" id="rc-reject-btn">Từ chối</button>
+      <button type="button" class="rc-btn" onclick="openRauPrivacyModal()">Chi tiết</button>
+    </div>
+  </div>
+
+  <div id="rau-privacy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rpm-title">
+    <div class="rpm-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <h3 id="rpm-title" style="margin:0;color:#34d399;">🛡️ Thông tin Vận hành, Bản quyền &amp; Bảo mật</h3>
+        <button type="button" onclick="closeRauPrivacyModal()" style="background:#1e293b;border:1px solid #334155;color:#f8fafc;border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:700;">Đóng</button>
+      </div>
+      <hr style="border:none;border-top:1px solid #1e293b;margin:12px 0;">
+      <p><strong>1. Chủ thể phụ trách nội dung:</strong> Nguyễn Đức Nhật cùng Nhóm 1 — Lớp 7C, Trường TH&amp;THCS Phúc Đồng (Xã Hương Bình, Tỉnh Hà Tĩnh). Kênh liên hệ tại trang chính: <a href="https://ducnhat113.github.io/trang-ca-nhan/#gui-loi-nhan" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">ducnhat113.github.io/trang-ca-nhan/</a>.</p>
+      <p style="margin-top:8px;"><strong>2. Loại hình &amp; Bản quyền (Nghị định 147/2024/NĐ-CP):</strong> Trang trình chiếu học tập phi thương mại; không bán hàng, không mở bình luận hay tài khoản mạng xã hội. Hình ảnh và video do Nhóm 1 tự thực hiện với sự đồng thuận của các thành viên.</p>
+      <p style="margin-top:8px;"><strong>3. Bảo vệ dữ liệu (Luật số 91/2025/QH15):</strong> Trang không thu thập biểu mẫu cá nhân. Cookie thống kê lượt xem (Google Tag <code>GTM-NJ7QWP6B</code>) mặc định tắt và chỉ bật khi bạn bấm đồng ý; bạn có thể rút lại bất cứ lúc nào.</p>
+      <p style="margin-top:8px;"><strong>4. An toàn kỹ thuật:</strong> Kết nối mã hóa <strong>HTTPS</strong> trên GitHub Pages, quản trị bật xác thực 2 bước (2FA).</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const bar = document.getElementById('rau-cookie-bar');
+      const acceptBtn = document.getElementById('rc-accept-btn');
+      const rejectBtn = document.getElementById('rc-reject-btn');
+      const modal = document.getElementById('rau-privacy-modal');
+
+      try {
+        if (!localStorage.getItem('ndn_rau_cookie_consent') && bar) bar.hidden = false;
+      } catch (e) { if (bar) bar.hidden = false; }
+
+      if (acceptBtn) acceptBtn.addEventListener('click', () => {
+        try { localStorage.setItem('ndn_rau_cookie_consent', 'granted'); } catch (e) {}
+        if (typeof gtag === 'function') gtag('consent', 'update', { 'analytics_storage': 'granted' });
+        if (bar) bar.hidden = true;
+      });
+      if (rejectBtn) rejectBtn.addEventListener('click', () => {
+        try { localStorage.setItem('ndn_rau_cookie_consent', 'denied'); } catch (e) {}
+        if (typeof gtag === 'function') gtag('consent', 'update', { 'analytics_storage': 'denied' });
+        if (bar) bar.hidden = true;
+      });
+      window.openRauPrivacyModal = function () { if (modal) modal.hidden = false; };
+      window.closeRauPrivacyModal = function () { if (modal) modal.hidden = true; };
+      window.resetRauCookieConsent = function () {
+        try { localStorage.removeItem('ndn_rau_cookie_consent'); } catch (e) {}
+        if (typeof gtag === 'function') gtag('consent', 'update', { 'analytics_storage': 'denied' });
+        if (bar) bar.hidden = false;
+      };
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+    })();
+  </script>
+</body>
+</html>
